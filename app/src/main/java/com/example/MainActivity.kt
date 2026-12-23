@@ -77,7 +77,13 @@ private fun AuthenticatedGameApp(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
+    val credentialManager = remember(context) {
+        try {
+            CredentialManager.create(context)
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     val lobbyViewModel: LobbyViewModel = viewModel(
         key = currentUserId,

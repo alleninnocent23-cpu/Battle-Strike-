@@ -38,7 +38,7 @@ jobs:
         run: |
           grep -q 'android:screenOrientation="sensorLandscape"' app/src/main/AndroidManifest.xml \
             || { echo "::error::MainActivity must remain locked to sensorLandscape."; exit 1; }
-          test -s "app/src/main/res/drawable/battle_strike_icon_1798020900966.jpg" \
+          test -s "app/src/main/res/drawable-nodpi/battle_strike_icon_1798020900966.jpg" \
             || { echo "::error::Missing home screen logo drawable."; exit 1; }
           for s in brand_title_battle brand_title_strike auth_play; do
             grep -q "name=\"$s\"" app/src/main/res/values/strings.xml \

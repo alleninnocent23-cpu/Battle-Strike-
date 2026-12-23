@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.view.View
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -239,7 +238,7 @@ fun GameWebViewScreen(
             match = match,
             profile = profile,
             repository = repository,
-            onReady = { isGameReady = true },
+            onReady = { scope.launch { isGameReady = true } },
             onLeave = {
                 scope.launch { onExit(sessionKills, sessionDeaths) }
             },
@@ -285,7 +284,6 @@ fun GameWebViewScreen(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
                 WebView(ctx).apply {
-                    setLayerType(View.LAYER_TYPE_HARDWARE, null)
                     setBackgroundColor(android.graphics.Color.parseColor("#0B0E12"))
                     settings.apply {
                         javaScriptEnabled = true
