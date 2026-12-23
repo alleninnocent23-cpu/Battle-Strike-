@@ -112,6 +112,8 @@ jobs:
           if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
             echo "Wrote app/google-services.json from GitHub secret."
+          elif [ ! -f app/google-services.json ]; then
+            echo "::warning::app/google-services.json is missing. Add a GOOGLE_SERVICES_JSON secret in GitHub repository settings for Firebase Auth & Firestore."
           fi
 
       - name: Run unit tests
