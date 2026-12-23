@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.util.Log
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,11 +27,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SmartToy
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,6 +67,7 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import com.example.R
 import com.example.ui.theme.ObsidianBg
+import com.example.ui.theme.SteelGold
 import com.example.ui.theme.TacticalEmber
 import com.example.ui.theme.TacticalEmberDark
 import com.example.ui.theme.TextPrimary
@@ -72,6 +76,7 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.CancellationException
@@ -112,7 +117,7 @@ fun attemptAutoSignIn(
     scope: CoroutineScope,
 ): Job? {
     val existingUser = try {
-        Firebase.auth.currentUser
+        if (FirebaseApp.getApps(context).isNotEmpty()) Firebase.auth.currentUser else null
     } catch (e: Exception) {
         Log.w("Auth", "FirebaseAuth unavailable on startup", e)
         null
@@ -121,7 +126,7 @@ fun attemptAutoSignIn(
         onAuthSuccess()
         return null
     }
-    if (credentialManager == null) {
+    if (credentialManager == null || FirebaseApp.getApps(context).isEmpty()) {
         onUnauthenticated()
         return null
     }
@@ -175,6 +180,10 @@ fun onGoogleSignInClicked(
     onAuthCancelled: () -> Unit,
     scope: CoroutineScope,
 ) {
+    if (FirebaseApp.getApps(context).isEmpty()) {
+        onAuthError(context.getString(R.string.auth_error_missing_config))
+        return
+    }
     if (credentialManager == null) {
         onAuthError("Google Play Services is unavailable on this device.")
         return
@@ -233,7 +242,10 @@ fun performSignOut(
             } catch (e: Exception) {
                 Log.w("Auth", "Failed to clear credential state: ${e.message}")
             } finally {
-                Firebase.auth.signOut()
+                try {
+                    Firebase.auth.signOut()
+                } catch (_: Exception) {
+                }
                 onComplete()
             }
         }
@@ -242,7 +254,9 @@ fun performSignOut(
 
 @Composable
 fun AuthScreen(
+    firebaseConfigured: Boolean = true,
     onAuthSuccess: () -> Unit,
+    onPlayOfflineSolo: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -350,6 +364,10 @@ fun AuthScreen(
 
             Button(
                 onClick = {
+                    if (!firebaseConfigured) {
+                        errorMessage = context.getString(R.string.auth_error_missing_config)
+                        return@Button
+                    }
                     silentJob?.cancel()
                     silentJob = null
                     errorMessage = null
@@ -402,6 +420,33 @@ fun AuthScreen(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 2.sp,
                         ),
+                    )
+                }
+            }
+
+            if (!firebaseConfigured || errorMessage != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedButton(
+                    onClick = onPlayOfflineSolo,
+                    modifier = Modifier
+                        .widthIn(min = 200.dp, max = 280.dp)
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .testTag("auth_solo_button"),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, SteelGold.copy(alpha = 0.7f)),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.SmartToy,
+                        contentDescription = null,
+                        tint = SteelGold,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.lobby_solo_training),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = SteelGold,
                     )
                 }
             }

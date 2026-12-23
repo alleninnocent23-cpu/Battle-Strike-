@@ -57,7 +57,7 @@ fun GameWebViewScreen(
     match: ActiveMatch,
     userId: String,
     profile: PlayerProfile,
-    repository: BattleStrikeRepository,
+    repository: BattleStrikeRepository?,
     onExit: (killsDelta: Long, deathsDelta: Long) -> Unit,
 ) {
     val context = LocalContext.current
@@ -122,9 +122,10 @@ fun GameWebViewScreen(
 
     // Real-time Firestore PLAYERS listener -> push smooth updates to Three.js engine
     LaunchedEffect(isGameReady, match) {
+        val repo = repository ?: return@LaunchedEffect
         if (!isGameReady || match !is ActiveMatch.Online) return@LaunchedEffect
         val roomId = match.room.id
-        repository.observePlayers(roomId, userId)
+        repo.observePlayers(roomId, userId)
             .catch { error ->
                 if (error is CancellationException) throw error
                 Log.w("GameMP", "Player stream error", error)
@@ -159,9 +160,10 @@ fun GameWebViewScreen(
 
     // Real-time Firestore COMBAT EVENTS listener -> tracers, hits, kills
     LaunchedEffect(isGameReady, match) {
+        val repo = repository ?: return@LaunchedEffect
         if (!isGameReady || match !is ActiveMatch.Online) return@LaunchedEffect
         val roomId = match.room.id
-        repository.observeCombatEvents(roomId, userId)
+        repo.observeCombatEvents(roomId, userId)
             .catch { error ->
                 if (error is CancellationException) throw error
                 Log.w("GameMP", "Event stream error", error)
@@ -245,11 +247,12 @@ fun GameWebViewScreen(
             onStateUpdate = { x, y, z, ry, pitch, weapon, alive, hp, kills, deaths ->
                 sessionKills = kills.toLong()
                 sessionDeaths = deaths.toLong()
-                if (match is ActiveMatch.Online) {
+                val repo = repository
+                if (repo != null && match is ActiveMatch.Online) {
                     val isFirst = !hasCreatedPlayerDoc
                     hasCreatedPlayerDoc = true
                     scope.launch {
-                        repository.upsertMyPlayerState(
+                        repo.upsertMyPlayerState(
                             roomId = match.room.id,
                             callsign = profile.callsign,
                             x = x,
@@ -268,8 +271,11 @@ fun GameWebViewScreen(
                 }
             },
             onPrefChanged = { sens, scale, opacity ->
-                scope.launch {
-                    repository.updatePrefs(userId, sens, scale, opacity, profile.gfxLevel)
+                val repo = repository
+                if (repo != null) {
+                    scope.launch {
+                        repo.updatePrefs(userId, sens, scale, opacity, profile.gfxLevel)
+                    }
                 }
             },
         )
@@ -361,7 +367,7 @@ private class BattleStrikeJsBridge(
     private val scope: CoroutineScope,
     private val match: ActiveMatch,
     private val profile: PlayerProfile,
-    private val repository: BattleStrikeRepository,
+    private val repository: BattleStrikeRepository?,
     private val onReady: () -> Unit,
     private val onLeave: () -> Unit,
     private val onStateUpdate: (Double, Double, Double, Double, Double, String, Boolean, Int, Int, Int) -> Unit,
@@ -403,9 +409,10 @@ private class BattleStrikeJsBridge(
         dz: Double,
         weapon: String,
     ) {
+        val repo = repository ?: return
         if (match !is ActiveMatch.Online) return
         scope.launch {
-            repository.sendCombatEvent(
+            repo.sendCombatEvent(
                 roomId = match.room.id,
                 senderName = profile.callsign,
                 eventType = CombatEventType.SHOT,
@@ -423,9 +430,10 @@ private class BattleStrikeJsBridge(
         head: Boolean,
         weapon: String,
     ) {
+        val repo = repository ?: return
         if (match !is ActiveMatch.Online || targetId.isBlank()) return
         scope.launch {
-            repository.sendCombatEvent(
+            repo.sendCombatEvent(
                 roomId = match.room.id,
                 senderName = profile.callsign,
                 eventType = CombatEventType.HIT,
@@ -443,9 +451,10 @@ private class BattleStrikeJsBridge(
         killerName: String,
         head: Boolean,
     ) {
+        val repo = repository ?: return
         if (match !is ActiveMatch.Online) return
         scope.launch {
-            repository.sendCombatEvent(
+            repo.sendCombatEvent(
                 roomId = match.room.id,
                 senderName = profile.callsign,
                 eventType = CombatEventType.KILL,

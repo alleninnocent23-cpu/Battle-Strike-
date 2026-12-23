@@ -1,6 +1,8 @@
 package com.example
 
+import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,7 +21,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.data.ActiveMatch
 import com.example.data.BattleStrikeRepository
+import com.example.data.PlayerProfile
 import com.example.ui.AuthScreen
 import com.example.ui.GameWebViewScreen
 import com.example.ui.LobbyScreen
@@ -27,6 +31,7 @@ import com.example.ui.LobbyViewModel
 import com.example.ui.performSignOut
 import com.example.ui.theme.BattleStrikeTheme
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -43,29 +48,67 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private fun safeFirebaseAuth(context: Context): FirebaseAuth? {
+    return try {
+        if (FirebaseApp.getApps(context).isEmpty()) {
+            FirebaseApp.initializeApp(context)
+        }
+        if (FirebaseApp.getApps(context).isNotEmpty()) {
+            Firebase.auth
+        } else {
+            null
+        }
+    } catch (e: Exception) {
+        Log.w("MainActivity", "FirebaseApp unavailable", e)
+        null
+    }
+}
+
 @Composable
 fun BattleStrikeRoot() {
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+    val context = LocalContext.current
+    val firebaseAuth = remember(context) { safeFirebaseAuth(context.applicationContext) }
+    var currentUser by remember(firebaseAuth) { mutableStateOf(firebaseAuth?.currentUser) }
+    var offlineSoloMatch by remember { mutableStateOf<ActiveMatch.Solo?>(null) }
 
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth ->
-            currentUser = auth.currentUser
+    DisposableEffect(firebaseAuth) {
+        if (firebaseAuth == null) {
+            onDispose { }
+        } else {
+            val listener = FirebaseAuth.AuthStateListener { auth ->
+                currentUser = auth.currentUser
+            }
+            firebaseAuth.addAuthStateListener(listener)
+            onDispose { firebaseAuth.removeAuthStateListener(listener) }
         }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
     val user = currentUser
-    if (user == null) {
-        AuthScreen(
-            onAuthSuccess = { currentUser = Firebase.auth.currentUser }
-        )
-    } else {
-        key(user.uid) {
-            AuthenticatedGameApp(
-                currentUserId = user.uid,
-                displayNameHint = user.displayName,
+    val solo = offlineSoloMatch
+    when {
+        solo != null -> {
+            GameWebViewScreen(
+                match = solo,
+                userId = "solo",
+                profile = PlayerProfile(userId = "solo", callsign = "STRIKER"),
+                repository = null,
+                onExit = { _, _ -> offlineSoloMatch = null },
             )
+        }
+        firebaseAuth == null || user == null -> {
+            AuthScreen(
+                firebaseConfigured = firebaseAuth != null,
+                onAuthSuccess = { currentUser = firebaseAuth?.currentUser },
+                onPlayOfflineSolo = { offlineSoloMatch = ActiveMatch.Solo(stage = 0) },
+            )
+        }
+        else -> {
+            key(user.uid) {
+                AuthenticatedGameApp(
+                    currentUserId = user.uid,
+                    displayNameHint = user.displayName,
+                )
+            }
         }
     }
 }

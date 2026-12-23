@@ -3,7 +3,7 @@
     <string name="brand_title_battle">BATTLE</string>
     <string name="brand_title_strike">STRIKE</string>
     <string name="auth_play">PLAY</string>
-    <string name="auth_error_missing_config">Google Sign-In configuration missing.</string>
+    <string name="auth_error_missing_config">Online multiplayer requires google-services.json (GOOGLE_SERVICES_JSON secret). Use Solo vs Bots below to play offline.</string>
     <string name="lobby_title">BATTLE LOBBY</string>
     <string name="lobby_create_room">CREATE ROOM</string>
     <string name="lobby_solo_training">SOLO VS BOTS</string>
