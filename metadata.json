@@ -1,0 +1,6 @@
+{
+  "name": "Battle Strike",
+  "description": "Online multiplayer mobile FPS with smooth touch controls, real-time lobbies, and live combat sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

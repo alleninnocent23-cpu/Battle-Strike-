@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Authenticated player career stats and mobile touch control preferences. No PII is stored.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "callsign": { "type": "string", "description": "In-game display callsign (2-16 chars)." },
+        "totalKills": { "type": "integer", "description": "Lifetime multiplayer eliminations." },
+        "totalDeaths": { "type": "integer", "description": "Lifetime multiplayer deaths." },
+        "matchesPlayed": { "type": "integer", "description": "Total matches joined." },
+        "wins": { "type": "integer", "description": "Matches won." },
+        "xp": { "type": "integer", "description": "Career experience points." },
+        "lookSens": { "type": "number", "description": "Touch look sensitivity multiplier (0.4-2.0)." },
+        "ctrlScale": { "type": "number", "description": "Touch controls scale factor (0.7-1.4)." },
+        "ctrlOpacity": { "type": "number", "description": "Touch controls opacity (0.3-1.0)." },
+        "gfxLevel": { "type": "integer", "description": "Graphics quality level (0-3)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "callsign", "totalKills", "totalDeaths", "matchesPlayed", "wins", "xp", "lookSens", "ctrlScale", "ctrlOpacity", "gfxLevel", "createdAt", "updatedAt"]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Online multiplayer Battle Strike match room.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string", "description": "Room creator Firebase Auth UID." },
+        "name": { "type": "string", "description": "Room display name (3-32 chars)." },
+        "code": { "type": "string", "description": "Short uppercase join code (4-8 chars)." },
+        "stage": { "type": "integer", "description": "Arena stage index (0=Warehouse Siege, 1=Midnight Raid, 2=Last Stand)." },
+        "status": { "type": "string", "enum": ["WAITING", "ACTIVE", "ENDED"], "description": "Match lifecycle status." },
+        "maxPlayers": { "type": "integer", "description": "Maximum players allowed (2-8)." },
+        "playerCount": { "type": "integer", "description": "Current number of players in room (0-8)." },
+        "botFill": { "type": "boolean", "description": "Whether AI training bots fill empty slots." },
+        "memberUids": { "type": "array", "description": "Bounded list of joined player UIDs (max 8)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["hostId", "name", "code", "stage", "status", "maxPlayers", "playerCount", "botFill", "memberUids", "createdAt", "updatedAt"]
+    },
+    "RoomPlayer": {
+      "title": "RoomPlayer",
+      "description": "Real-time player transform, health, weapon, and score inside a room.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Player Firebase Auth UID matching document ID." },
+        "roomId": { "type": "string", "description": "Parent room document ID." },
+        "callsign": { "type": "string", "description": "Player callsign (2-16 chars)." },
+        "x": { "type": "number", "description": "World X coordinate." },
+        "y": { "type": "number", "description": "World Y coordinate." },
+        "z": { "type": "number", "description": "World Z coordinate." },
+        "ry": { "type": "number", "description": "Yaw angle in radians." },
+        "pitch": { "type": "number", "description": "Pitch angle in radians." },
+        "hp": { "type": "integer", "description": "Current health points (0-100)." },
+        "kills": { "type": "integer", "description": "Kills in current match." },
+        "deaths": { "type": "integer", "description": "Deaths in current match." },
+        "weapon": { "type": "string", "enum": ["rifle", "pistol"], "description": "Equipped weapon kind." },
+        "alive": { "type": "boolean", "description": "Whether player is currently alive." },
+        "active": { "type": "boolean", "description": "Whether player is currently connected in match." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Join server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last sync server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "roomId", "callsign", "x", "y", "z", "ry", "pitch", "hp", "kills", "deaths", "weapon", "alive", "active", "createdAt", "updatedAt"]
+    },
+    "CombatEvent": {
+      "title": "CombatEvent",
+      "description": "Append-only combat event for shots, hits, and kills in a match room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent room document ID." },
+        "senderId": { "type": "string", "description": "Event creator Firebase Auth UID." },
+        "senderName": { "type": "string", "description": "Sender callsign (1-16 chars)." },
+        "eventType": { "type": "string", "enum": ["SHOT", "HIT", "KILL"], "description": "Type of combat event." },
+        "targetId": { "type": "string", "description": "Optional target player UID." },
+        "targetName": { "type": "string", "description": "Optional target player callsign." },
+        "weapon": { "type": "string", "enum": ["rifle", "pistol"], "description": "Weapon used." },
+        "headshot": { "type": "boolean", "description": "Whether hit/kill was a headshot." },
+        "damage": { "type": "integer", "description": "Damage dealt (0-100)." },
+        "ox": { "type": "number", "description": "Ray origin X." },
+        "oy": { "type": "number", "description": "Ray origin Y." },
+        "oz": { "type": "number", "description": "Ray origin Z." },
+        "dx": { "type": "number", "description": "Ray direction X." },
+        "dy": { "type": "number", "description": "Ray direction Y." },
+        "dz": { "type": "number", "description": "Ray direction Z." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Event server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["roomId", "senderId", "senderName", "eventType", "weapon", "headshot", "damage", "ox", "oy", "oz", "dx", "dy", "dz", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Owner-isolated player stats and mobile touch control preferences."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/GameRoom" },
+      "description": "Online multiplayer Battle Strike match rooms."
+    },
+    "/rooms/{roomId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/RoomPlayer" },
+      "description": "Real-time player transform, health, weapon, and score inside a room."
+    },
+    "/rooms/{roomId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CombatEvent" },
+      "description": "Append-only combat event stream for tracers, hits, and kill feed."
+    }
+  }
+}
