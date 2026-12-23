@@ -68,11 +68,13 @@ jobs:
           fi
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "platform-tools" "build-tools;36.0.0" || true
-          "$SDKMANAGER" "platforms;android-37" || \
+          (set +o pipefail; yes | "$SDKMANAGER" --licenses > /dev/null) || true
+          "$SDKMANAGER" "platform-tools" "build-tools;37.0.0" "build-tools;36.0.0" || \
+            "$SDKMANAGER" "platform-tools" "build-tools;36.0.0" || true
+          "$SDKMANAGER" "platforms;android-37.0" || \
+            "$SDKMANAGER" "platforms;android-37" || \
             "$SDKMANAGER" "platforms;android-36" || true
-          ls -la "$SDK_DIR/licenses" || true
+          ls -la "$SDK_DIR/licenses" "$SDK_DIR/platforms" "$SDK_DIR/build-tools" || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -114,10 +116,10 @@ jobs:
 
       - name: Run unit tests
         if: github.event_name != 'workflow_dispatch' || inputs.run_tests
-        run: ./gradlew :app:testDebugUnitTest --stacktrace --no-daemon
+        run: ./gradlew :app:testDebugUnitTest --no-daemon --console=plain --max-workers=2 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace --no-daemon
+        run: ./gradlew :app:assembleDebug --no-daemon --console=plain --max-workers=2 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
@@ -136,7 +138,7 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
             export KEYSTORE_PATH="$RUNNER_TEMP/my-upload-key.jks"
             printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
-            ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace --no-daemon
+            ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --console=plain --max-workers=2 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
           elif [ "$BUILD_TYPE" = "release" ]; then
             echo "::error::Release build requested, but KEYSTORE_BASE64, STORE_PASSWORD, or KEY_PASSWORD secrets are missing."
             exit 1
