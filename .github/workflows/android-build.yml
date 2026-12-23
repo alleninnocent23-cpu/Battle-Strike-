@@ -34,15 +34,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify landscape lock and game assets
+      - name: Verify landscape lock, home branding, and game assets
         run: |
           grep -q 'android:screenOrientation="sensorLandscape"' app/src/main/AndroidManifest.xml \
             || { echo "::error::MainActivity must remain locked to sensorLandscape."; exit 1; }
+          test -s "app/src/main/res/drawable/battle_strike_icon_1798020900966.jpg" \
+            || { echo "::error::Missing home screen logo drawable."; exit 1; }
+          for s in brand_title_battle brand_title_strike auth_play; do
+            grep -q "name=\"$s\"" app/src/main/res/values/strings.xml \
+              || { echo "::error::Missing string resource: $s"; exit 1; }
+          done
           for f in index.html game.js mobile.css style.css three.min.js whdata.json.gz m4data.json.gz pidata.json.gz tedata.json.gz opdata.json.gz; do
             test -s "app/src/main/assets/game/$f" \
               || { echo "::error::Missing or empty game asset: app/src/main/assets/game/$f"; exit 1; }
           done
-          echo "Verified sensorLandscape lock and all bundled game assets."
+          echo "Verified sensorLandscape lock, home branding, and all bundled game assets."
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4

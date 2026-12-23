@@ -2,11 +2,7 @@
     <string name="app_name">Battle Strike</string>
     <string name="brand_title_battle">BATTLE</string>
     <string name="brand_title_strike">STRIKE</string>
-    <string name="auth_subtitle">ONLINE MULTIPLAYER MOBILE FPS</string>
-    <string name="auth_sign_in_google">Sign in with Google</string>
-    <string name="auth_feature_multiplayer">Real-time PvP Rooms</string>
-    <string name="auth_feature_touch">Pro Dual-Thumb Touch</string>
-    <string name="auth_feature_sync">Cloud Stats &amp; Loadout</string>
+    <string name="auth_play">PLAY</string>
     <string name="auth_error_missing_config">Google Sign-In configuration missing.</string>
     <string name="lobby_title">BATTLE LOBBY</string>
     <string name="lobby_create_room">CREATE ROOM</string>

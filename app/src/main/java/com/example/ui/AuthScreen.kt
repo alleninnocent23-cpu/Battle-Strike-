@@ -10,7 +10,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,10 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CloudDone
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Login
-import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -48,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -68,14 +63,9 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import com.example.R
 import com.example.ui.theme.ObsidianBg
-import com.example.ui.theme.SlateOutline
-import com.example.ui.theme.SlateSurface
-import com.example.ui.theme.SlateSurfaceHigh
-import com.example.ui.theme.SteelGold
 import com.example.ui.theme.TacticalEmber
 import com.example.ui.theme.TacticalEmberDark
 import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -247,206 +237,126 @@ fun AuthScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 28.dp),
+                .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
+            // Emblem Halo
             Box(
                 modifier = Modifier
-                    .widthIn(max = 460.dp)
-                    .fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    // Emblem Halo
-                    Box(
-                        modifier = Modifier
-                            .size(116.dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.radialGradient(
-                                    colors = listOf(TacticalEmber.copy(alpha = 0.35f), Color.Transparent)
-                                )
-                            )
-                            .border(2.dp, TacticalEmber.copy(alpha = 0.7f), CircleShape)
-                            .padding(6.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.battle_strike_icon_1798020900966),
-                            contentDescription = stringResource(R.string.cd_app_emblem),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(CircleShape)
+                    .size(104.dp)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(TacticalEmber.copy(alpha = 0.35f), Color.Transparent)
                         )
-                    }
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Text(
-                        text = buildAnnotatedString {
-                            withStyle(SpanStyle(color = TextPrimary)) {
-                                append(stringResource(R.string.brand_title_battle))
-                                append(" ")
-                            }
-                            withStyle(SpanStyle(color = TacticalEmber)) {
-                                append(stringResource(R.string.brand_title_strike))
-                            }
-                        },
-                        style = MaterialTheme.typography.displayLarge,
-                        textAlign = TextAlign.Center,
                     )
+                    .border(2.dp, TacticalEmber.copy(alpha = 0.7f), CircleShape)
+                    .padding(5.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.battle_strike_icon_1798020900966),
+                    contentDescription = stringResource(R.string.cd_app_emblem),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                )
+            }
 
-                    Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(color = TextPrimary)) {
+                        append(stringResource(R.string.brand_title_battle))
+                        append(" ")
+                    }
+                    withStyle(SpanStyle(color = TacticalEmber)) {
+                        append(stringResource(R.string.brand_title_strike))
+                    }
+                },
+                style = MaterialTheme.typography.displayLarge,
+                textAlign = TextAlign.Center,
+            )
+
+            Spacer(modifier = Modifier.height(22.dp))
+
+            if (errorMessage != null) {
+                Surface(
+                    modifier = Modifier
+                        .widthIn(max = 360.dp)
+                        .fillMaxWidth()
+                        .padding(bottom = 14.dp),
+                    color = TacticalEmberDark.copy(alpha = 0.32f),
+                    shape = RoundedCornerShape(10.dp),
+                ) {
                     Text(
-                        text = stringResource(R.string.auth_subtitle),
-                        style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.4.sp),
-                        color = SteelGold,
+                        text = errorMessage.orEmpty(),
+                        color = Color(0xFFFFB4A8),
+                        style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                     )
+                }
+            }
 
-                    Spacer(modifier = Modifier.height(28.dp))
-
-                    // Tactical feature card
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .border(1.dp, SlateOutline, RoundedCornerShape(16.dp)),
-                        color = SlateSurface.copy(alpha = 0.92f),
-                        shape = RoundedCornerShape(16.dp),
-                        tonalElevation = 4.dp,
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            AuthFeatureRow(
-                                icon = Icons.Rounded.Groups,
-                                label = stringResource(R.string.auth_feature_multiplayer),
-                                tint = TacticalEmber,
-                            )
-                            AuthFeatureRow(
-                                icon = Icons.Rounded.TouchApp,
-                                label = stringResource(R.string.auth_feature_touch),
-                                tint = SteelGold,
-                            )
-                            AuthFeatureRow(
-                                icon = Icons.Rounded.CloudDone,
-                                label = stringResource(R.string.auth_feature_sync),
-                                tint = Color(0xFF4CD964),
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(26.dp))
-
-                    if (errorMessage != null) {
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 14.dp),
-                            color = TacticalEmberDark.copy(alpha = 0.32f),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Text(
-                                text = errorMessage.orEmpty(),
-                                color = Color(0xFFFFB4A8),
-                                style = MaterialTheme.typography.bodyMedium,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                            )
-                        }
-                    }
-
-                    Button(
-                        onClick = {
-                            errorMessage = null
-                            isLoading = true
-                            onGoogleSignInClicked(
-                                context = context,
-                                credentialManager = credentialManager,
-                                onAuthSuccess = {
-                                    isLoading = false
-                                    onAuthSuccess()
-                                },
-                                onAuthError = { msg ->
-                                    isLoading = false
-                                    errorMessage = msg
-                                },
-                                onAuthCancelled = {
-                                    isLoading = false
-                                },
-                                scope = scope,
-                            )
+            Button(
+                onClick = {
+                    errorMessage = null
+                    isLoading = true
+                    onGoogleSignInClicked(
+                        context = context,
+                        credentialManager = credentialManager,
+                        onAuthSuccess = {
+                            isLoading = false
+                            onAuthSuccess()
                         },
-                        enabled = !isLoading && !isCheckingSilent,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(54.dp)
-                            .testTag("google_sign_in_button"),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = TacticalEmber,
-                            contentColor = TextPrimary,
+                        onAuthError = { msg ->
+                            isLoading = false
+                            errorMessage = msg
+                        },
+                        onAuthCancelled = {
+                            isLoading = false
+                        },
+                        scope = scope,
+                    )
+                },
+                enabled = !isLoading && !isCheckingSilent,
+                modifier = Modifier
+                    .widthIn(min = 200.dp, max = 280.dp)
+                    .fillMaxWidth()
+                    .height(60.dp)
+                    .testTag("google_sign_in_button"),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = TacticalEmber,
+                    contentColor = TextPrimary,
+                ),
+            ) {
+                if (isLoading || isCheckingSilent) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = TextPrimary,
+                        strokeWidth = 2.5.dp,
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Rounded.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(26.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.auth_play),
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 2.sp,
                         ),
-                    ) {
-                        if (isLoading || isCheckingSilent) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(22.dp),
-                                color = TextPrimary,
-                                strokeWidth = 2.5.dp,
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Rounded.Login,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = stringResource(R.string.auth_sign_in_google).uppercase(),
-                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            )
-                        }
-                    }
+                    )
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun AuthFeatureRow(
-    icon: ImageVector,
-    label: String,
-    tint: Color,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(SlateSurfaceHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleMedium,
-            color = TextPrimary,
-        )
     }
 }
